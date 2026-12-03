@@ -1,0 +1,9 @@
+/dist/
+*.test
+*.dSYM/
+.DS_Store
+.idea/
+.vscode/
+*.log
+state.json*
+master.key

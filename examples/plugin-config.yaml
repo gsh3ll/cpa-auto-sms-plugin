@@ -1,0 +1,9 @@
+plugins:
+  enabled: true
+  dir: "plugins"
+  configs:
+    cpa-auto-sms:
+      enabled: true
+      priority: 10
+      auto_start: true
+      # home: "/var/lib/cpa-auto-sms"

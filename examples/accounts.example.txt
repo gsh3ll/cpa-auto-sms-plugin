@@ -1,0 +1,4 @@
+# 每行一个账号：邮箱|密码|TOTP 密钥
+# 也支持 ---- 或制表符分隔。请把尖括号内容替换为真实值。
+user1@example.com|example-password-1|<EXAMPLE_TOTP_1>
+user2@example.com----example-password-2----<EXAMPLE_TOTP_2>

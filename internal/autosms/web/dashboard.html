@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPA Auto SMS</title>
+<style>
+:root{--bg:#0b0f14;--panel:#111821;--panel2:#151e29;--line:#263241;--text:#e8eef6;--muted:#94a3b8;--accent:#4ade80;--blue:#60a5fa;--warn:#fbbf24;--bad:#fb7185;--chip:#1c2735}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1100px 600px at 15% -10%,#123045 0,transparent 60%),var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.wrap{max-width:1400px;margin:0 auto;padding:24px}
+header{display:flex;gap:18px;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+h1{font-size:26px;line-height:1.15;margin:0 0 5px;letter-spacing:-.02em}.sub{color:var(--muted);font-size:13px}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:8px 13px;transition:.15s}.btn:hover{border-color:#3b4d62;transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,#22c55e,#16a34a);border-color:#16a34a;color:#04120a;font-weight:700}.btn.danger{border-color:#5f2530;color:#fecdd3}.btn.ghost{background:transparent}.btn.small{padding:5px 9px;border-radius:8px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:18px}.stat{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:12px;padding:12px 14px}.stat b{display:block;font-size:22px;line-height:1.1}.stat span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:390px minmax(0,1fr);gap:18px;align-items:start}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.18)}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 16px;border-bottom:1px solid var(--line)}.card-head h2{margin:0;font-size:16px}.card-body{padding:15px 16px}
+.field{display:grid;gap:6px;margin-bottom:12px}.field label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em}.field input,.field select,.field textarea{width:100%;background:#0b1118;border:1px solid #2a394b;color:var(--text);border-radius:9px;padding:9px 10px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.13)}
+.field textarea{resize:vertical;min-height:78px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hint{color:var(--muted);font-size:11px}
+details{border:1px solid var(--line);border-radius:11px;margin-bottom:12px;overflow:hidden}summary{cursor:pointer;padding:10px 12px;background:#101822;font-weight:650;color:#cbd5e1}details .inner{padding:12px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.spacer{flex:1}
+.table-wrap{overflow:auto}.table{width:100%;border-collapse:separate;border-spacing:0;min-width:900px}.table th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:10px 12px;border-bottom:1px solid var(--line);background:#0e151e;position:sticky;top:0;z-index:1}.table td{padding:12px;border-bottom:1px solid #1b2633;vertical-align:top}.table tr:hover td{background:rgba(96,165,250,.035)}
+.email{font-weight:700;word-break:break-all}.tiny{font-size:11px;color:var(--muted)}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;border:1px solid transparent;white-space:nowrap}.pill.waiting{background:#172554;color:#93c5fd;border-color:#1e3a8a}.pill.running{background:#052e2b;color:#5eead4;border-color:#115e59}.pill.retry{background:#3b2a08;color:#fcd34d;border-color:#78350f}.pill.success{background:#052e16;color:#86efac;border-color:#166534}.pill.failed{background:#3f0f1a;color:#fda4af;border-color:#7f1d1d}.pill.stopped{background:#27272a;color:#d4d4d8;border-color:#3f3f46}
+.checks{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}.check{border:1px solid var(--line);background:#0d141d;color:var(--muted);border-radius:6px;padding:1px 5px;font-size:10px;cursor:default}.check.ok{color:#86efac;border-color:#166534;background:#052e16}.check.running{color:#5eead4;border-color:#115e59;background:#042f2e}.check.failed{color:#fda4af;border-color:#7f1d1d;background:#3f0f1a}
+.error-text{color:#fda4af;font-size:12px;max-width:360px;word-break:break-word}.ok-text{color:#86efac;font-size:12px;word-break:break-all}
+.logs{max-height:280px;overflow:auto;padding:4px 0}.log{display:grid;grid-template-columns:78px 58px 1fr;gap:8px;padding:6px 14px;border-bottom:1px solid #17212c;font-size:12px}.log .time{color:var(--muted);font-variant-numeric:tabular-nums}.log .level{font-weight:800;text-transform:uppercase}.log .level.info{color:#86efac}.log .level.warn{color:#fcd34d}.log .level.error{color:#fda4af}.log .msg{word-break:break-word;color:#cbd5e1}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.toast{position:fixed;right:22px;bottom:22px;background:#0f172a;border:1px solid #334155;border-radius:12px;padding:11px 15px;box-shadow:0 20px 50px rgba(0,0,0,.45);opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:80;max-width:420px}.toast.show{opacity:1;transform:none}.toast.error{border-color:#7f1d1d;color:#fecdd3}
+.modal{position:fixed;inset:0;background:rgba(2,6,12,.78);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:20px;z-index:100}.modal.hidden{display:none}.modal-box{width:min(420px,100%);background:var(--panel);border:1px solid #334155;border-radius:16px;padding:20px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.key-row{display:flex;gap:8px}.key-row input{flex:1}
+.footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:11px;padding:12px 16px;border-top:1px solid var(--line)}
+@media(max-width:1040px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}}@media(max-width:600px){.wrap{padding:14px}.stats{grid-template-columns:repeat(2,1fr)}header{flex-direction:column}.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>CPA Auto SMS</h1>
+      <div class="sub">单线程账号环境验证 · 邮箱 + 密码 + TOTP · 可配置接码 API · OAuth 凭证直写 CPA</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn" id="btnRefresh">刷新</button>
+      <button class="btn primary" id="btnStart">启动队列</button>
+      <button class="btn danger" id="btnStop">停止</button>
+    </div>
+  </header>
+
+  <section class="stats">
+    <div class="stat"><b id="cTotal">0</b><span>账号总数</span></div>
+    <div class="stat"><b id="cWaiting">0</b><span>等待</span></div>
+    <div class="stat"><b id="cRunning">0</b><span>运行中</span></div>
+    <div class="stat"><b id="cRetry">0</b><span>待重试</span></div>
+    <div class="stat"><b id="cSuccess">0</b><span>成功</span></div>
+    <div class="stat"><b id="cFailed">0</b><span>失败</span></div>
+  </section>
+
+  <div class="grid">
+    <aside class="card">
+      <div class="card-head"><h2>配置</h2><span class="tiny" id="workerBadge">-</span></div>
+      <div class="card-body">
+        <div class="field"><label>接码通道</label>
+          <select id="smsProvider"><option value="hero">HeroSMS（内置）</option><option value="generic">通用接码 API</option></select>
+        </div>
+        <div id="heroFields">
+          <div class="field"><label>HeroSMS API Key</label><input id="heroApiKey" type="&#112;&#97;&#115;&#115;&#119;&#111;&#114;&#100;" autocomplete="off" placeholder="留空表示保持现有 Key"><div class="hint" id="heroKeyHint">未配置</div></div>
+          <div class="row2">
+            <div class="field"><label>服务代码</label><input id="heroService" value="dr"></div>
+            <div class="field"><label>最高单价</label><input id="heroMaxPrice" placeholder="例如 0.11"></div>
+          </div>
+          <div class="field"><label>国家队列</label><input id="heroCountries" placeholder="33,187"><div class="hint">HeroSMS 数字国家 ID，按顺序尝试。</div></div>
+        </div>
+        <div id="genericFields" style="display:none">
+          <div class="field"><label>API Key（可用 {api_key} 注入）</label><input id="genericApiKey" type="&#112;&#97;&#115;&#115;&#119;&#111;&#114;&#100;" autocomplete="off" placeholder="留空保持现有 Key"></div>
+          <div class="field"><label>取号 URL</label><input id="genericAcquireURL" placeholder="https://api.example.com/take?key={api_key}"></div>
+          <div class="field"><label>轮询 URL</label><input id="genericPollURL" placeholder="https://api.example.com/code?id={activation_id}"></div>
+          <div class="row2">
+            <div class="field"><label>完成 URL（可选）</label><input id="genericCompleteURL"></div>
+            <div class="field"><label>取消 URL（可选）</label><input id="genericCancelURL"></div>
+          </div>
+          <div class="field"><label>请求方法</label><select id="genericMethod"><option>GET</option><option>POST</option></select></div>
+          <div class="field"><label>请求头 JSON</label><textarea id="genericHeaders" placeholder='{"Authorization":"Bearer {api_key}"}'></textarea></div>
+          <div class="field"><label>取号 Body 模板（POST 时）</label><textarea id="genericAcquireBody" placeholder='{"service":"{service}","country":"{country}"}'></textarea></div>
+          <div class="field"><label>轮询 Body 模板（POST 时）</label><textarea id="genericPollBody" placeholder='{"id":"{activation_id}"}'></textarea></div>
+          <div class="row2">
+            <div class="field"><label>ID 字段路径</label><input id="genericIDPath" value="id"></div>
+            <div class="field"><label>手机号字段路径</label><input id="genericPhonePath" value="phone"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>验证码字段路径</label><input id="genericCodePath" value="code"></div>
+            <div class="field"><label>状态字段路径</label><input id="genericStatusPath" value="status"></div>
+          </div>
+        </div>
+        <details><summary>高级运行参数</summary><div class="inner">
+          <div class="row2">
+            <div class="field"><label>短信等待（秒）</label><input id="codeWait" type="number" min="15" max="600"></div>
+            <div class="field"><label>轮询间隔（秒）</label><input id="pollInterval" type="number" min="1" max="60"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>单号尝试次数</label><input id="phoneAttempts" type="number" min="1" max="50"></div>
+            <div class="field"><label>基础重试（秒）</label><input id="retryDelay" type="number" min="5" max="3600"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>最大重试间隔（秒）</label><input id="maxRetryDelay" type="number" min="5" max="86400"></div>
+            <div class="field"><label>请求超时（秒）</label><input id="requestTimeout" type="number" min="5" max="180"></div>
+          </div>
+          <div class="field"><label>代理 URL</label><input id="proxyURL" placeholder="http://user:&#112;&#97;&#115;&#115;&#119;&#111;&#114;&#100;@host:port"></div>
+          <div class="field"><label>Node 路径</label><input id="nodePath" placeholder="留空自动查找"><div class="hint">Sentinel JS 需要 Node.js 18+。</div></div>
+          <div class="row2">
+            <div class="field"><label>Locale</label><input id="locale" value="en-US"></div>
+            <div class="field"><label>Timezone</label><input id="timezone" value="Asia/Singapore"></div>
+          </div>
+          <div class="field"><label>User-Agent</label><input id="userAgent"></div>
+          <label class="tiny"><input type="checkbox" id="continueUntilOK"> 持续重试直到成功</label>
+          <label class="tiny" style="display:block;margin-top:7px"><input type="checkbox" id="autoStart"> 加载后自动启动</label>
+          <div class="field" style="margin-top:12px"><label>取消前等待（秒）</label><input id="cancelMinDelay" type="number" min="0" max="600"></div>
+        </div></details>
+        <button class="btn primary" id="btnSaveConfig" style="width:100%">保存配置</button>
+      </div>
+    </aside>
+
+    <main style="display:grid;gap:18px">
+      <section class="card">
+        <div class="card-head"><h2>导入账号</h2><span class="tiny">单线程按导入顺序执行</span></div>
+        <div class="card-body">
+          <div class="field"><label>每行：email|password|TOTP_SECRET</label>
+            <textarea id="importText" style="min-height:104px" placeholder="user@example.com|your-&#112;&#97;&#115;&#115;&#119;&#111;&#114;&#100;|JBSWY3DPEHPK3PXP"></textarea>
+          </div>
+          <div class="toolbar"><button class="btn primary" id="btnImport">导入 / 更新</button><span class="tiny" id="importResult"></span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>账号环境</h2><div class="toolbar">
+          <button class="btn small" id="btnRetry">重试选中</button>
+          <button class="btn small danger" id="btnDelete">删除选中</button>
+        </div></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th style="width:34px"><input type="checkbox" id="checkAll"></th><th>账号</th><th>状态</th><th>环境检查</th><th>最近信息</th><th style="width:88px">操作</th></tr></thead>
+            <tbody id="accountRows"></tbody>
+          </table>
+          <div class="empty" id="emptyState">还没有账号。导入 email|password|TOTP_SECRET 后启动队列。</div>
+        </div>
+        <div class="footer"><span id="workerText">worker: -</span><span id="updatedText">-</span></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>事件</h2><button class="btn small ghost" id="btnClearLogs">清空</button></div>
+        <div class="logs" id="logs"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="modal hidden" id="keyModal">
+  <div class="modal-box">
+    <h2 style="margin:0 0 6px">输入 CPA 管理密钥</h2>
+    <p class="tiny" style="margin:0 0 14px">仅保存在当前浏览器 localStorage，用于调用受保护的 /v0/management 接口。</p>
+    <div class="key-row"><input id="managementKeyInput" type="&#112;&#97;&#115;&#115;&#119;&#111;&#114;&#100;" placeholder="Management Key" autocomplete="off"><button class="btn primary" id="btnSaveKey">进入</button></div>
+    <div class="hint" id="keyError" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+const API='/v0/management/plugins/cpa-auto-sms';
+let key=localStorage.getItem('cpa_auto_sms_management_key')||'';
+let latest=null;
+let configLoaded=false;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function showToast(message,error=false){const box=$('toast');box.textContent=message;box.className='toast show'+(error?' error':'');clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>box.className='toast',3200);}
+function showKeyModal(error=''){$('keyError').textContent=error;$('keyModal').classList.remove('hidden');setTimeout(()=>$('managementKeyInput').focus(),30);}
+function hideKeyModal(){$('keyModal').classList.add('hidden');}
+async function api(path,options={}){
+  if(!key){showKeyModal();throw new Error('missing management key');}
+  const response=await fetch(API+path,{...options,headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,...(options.headers||{})}});
+  if(response.status===401||response.status===403){showKeyModal('管理密钥无效或无权限。');throw new Error('unauthorized');}
+  let body=null;try{body=await response.json()}catch(e){}
+  if(!response.ok){throw new Error(body?.error||('HTTP '+response.status));}
+  return body;
+}
+function statusPill(status){return `<span class="pill ${esc(status)}">${esc(status)}</span>`}
+function checkBadges(checks){const order=['preflight','login','mfa','phone','oauth','token','credential'];return order.map(k=>{const c=checks?.[k];if(!c)return '';return `<span class="check ${esc(c.status)}" title="${esc(c.detail||'')}">${esc(c.label||k)}</span>`}).join('')}
+function render(data){
+  latest=data;
+  $('cTotal').textContent=data.counts.total;$('cWaiting').textContent=data.counts.waiting;$('cRunning').textContent=data.counts.running;$('cRetry').textContent=data.counts.retry;$('cSuccess').textContent=data.counts.success;$('cFailed').textContent=data.counts.failed;
+  $('workerBadge').textContent=data.worker_running?'运行中':'空闲';
+  $('workerText').textContent=`worker: ${data.worker_mode} · ${data.worker_running?'running':'idle'} · home: ${data.home}`;
+  $('updatedText').textContent='更新 '+new Date(data.now).toLocaleTimeString();
+  const rows=$('accountRows');rows.innerHTML='';
+  for(const a of data.accounts){
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><input type="checkbox" class="row-check" data-id="${esc(a.id)}"></td>
+      <td><div class="email">${esc(a.email)}</div><div class="tiny">${esc(a.id)} · 第 ${a.attempts||0} 次</div></td>
+      <td>${statusPill(a.status)}<div class="tiny" style="margin-top:4px">${esc(a.stage||'-')}</div></td>
+      <td><div class="checks">${checkBadges(a.checks)}</div></td>
+      <td>${a.credential_path?`<div class="ok-text">${esc(a.credential_name||a.credential_path)}</div>`:''}${a.last_error?`<div class="error-text">${esc(a.last_error)}</div>`:`<div class="tiny">${esc(a.message||'')}</div>`}${a.next_retry_at?`<div class="tiny">下次: ${esc(new Date(a.next_retry_at).toLocaleString())}</div>`:''}</td>
+      <td><button class="btn small" data-retry="${esc(a.id)}">重试</button></td>`;
+    rows.appendChild(tr);
+  }
+  $('emptyState').style.display=data.accounts.length?'none':'block';
+  renderLogs(data.logs||[]);
+  if(!configLoaded){fillConfig(data.config);configLoaded=true;}else{updateConfigHints(data.config);}
+  document.querySelectorAll('[data-retry]').forEach(btn=>btn.onclick=()=>doAction('retry',[btn.dataset.retry]));
+}
+function renderLogs(logs){$('logs').innerHTML=logs.length?logs.map(l=>`<div class="log"><span class="time">${esc(new Date(l.time).toLocaleTimeString())}</span><span class="level ${esc(l.level)}">${esc(l.level)}</span><span class="msg">${esc(l.message)}</span></div>`).join(''):'<div class="empty">暂无事件</div>';}
+function updateConfigHints(c){$('heroKeyHint').textContent=c.hero_api_key_set?('已配置：'+c.hero_api_key_hint):'未配置';}
+function fillConfig(c){
+  $('smsProvider').value=c.sms_provider||'hero';$('heroApiKey').value='';$('heroService').value=c.hero_service||'dr';$('heroMaxPrice').value=c.hero_max_price||'';$('heroCountries').value=c.hero_countries||'33';
+  $('genericApiKey').value='';$('genericAcquireURL').value=c.generic_acquire_url||'';$('genericPollURL').value=c.generic_poll_url||'';$('genericCompleteURL').value=c.generic_complete_url||'';$('genericCancelURL').value=c.generic_cancel_url||'';
+  $('genericMethod').value=c.generic_method||'GET';$('genericHeaders').value=c.generic_headers||'';$('genericAcquireBody').value=c.generic_acquire_body||'';$('genericPollBody').value=c.generic_poll_body||'';
+  $('genericIDPath').value=c.generic_id_path||'id';$('genericPhonePath').value=c.generic_phone_path||'phone';$('genericCodePath').value=c.generic_code_path||'code';$('genericStatusPath').value=c.generic_status_path||'status';
+  $('codeWait').value=c.code_wait||120;$('pollInterval').value=c.poll_interval||5;$('phoneAttempts').value=c.phone_attempts||10;$('retryDelay').value=c.retry_delay||60;$('maxRetryDelay').value=c.max_retry_delay||1800;$('requestTimeout').value=c.request_timeout||30;
+  $('proxyURL').value=c.proxy_url||'';$('nodePath').value=c.node_path||'';$('locale').value=c.locale||'en-US';$('timezone').value=c.timezone||'Asia/Singapore';$('userAgent').value=c.user_agent||'';
+  $('continueUntilOK').checked=!!c.continue_until_ok;$('autoStart').checked=!!c.auto_start;$('cancelMinDelay').value=c.cancel_min_delay||0;
+  toggleProvider();updateConfigHints(c);
+}
+function collectConfig(){
+  const provider=$('smsProvider').value;
+  return {
+    sms_provider:provider,hero_api_key:provider==='generic'?$('genericApiKey').value:$('heroApiKey').value,hero_base_url:latest?.config?.hero_base_url||'https://hero-sms.com/stubs/handler_api.php',
+    hero_service:$('heroService').value,hero_countries:$('heroCountries').value,hero_max_price:$('heroMaxPrice').value,
+    generic_acquire_url:$('genericAcquireURL').value,generic_acquire_body:$('genericAcquireBody').value,generic_poll_url:$('genericPollURL').value,generic_poll_body:$('genericPollBody').value,
+    generic_complete_url:$('genericCompleteURL').value,generic_cancel_url:$('genericCancelURL').value,generic_headers:$('genericHeaders').value,generic_method:$('genericMethod').value,
+    generic_id_path:$('genericIDPath').value,generic_phone_path:$('genericPhonePath').value,generic_code_path:$('genericCodePath').value,generic_status_path:$('genericStatusPath').value,
+    poll_interval:+$('pollInterval').value,code_wait:+$('codeWait').value,phone_attempts:+$('phoneAttempts').value,request_timeout:+$('requestTimeout').value,
+    retry_delay:+$('retryDelay').value,max_retry_delay:+$('maxRetryDelay').value,continue_until_ok:$('continueUntilOK').checked,max_attempts:latest?.config?.max_attempts||0,
+    proxy_url:$('proxyURL').value,user_agent:$('userAgent').value,locale:$('locale').value,timezone:$('timezone').value,auto_start:$('autoStart').checked,node_path:$('nodePath').value,cancel_min_delay:+$('cancelMinDelay').value
+  };
+}
+function toggleProvider(){$('heroFields').style.display=$('smsProvider').value==='hero'?'block':'none';$('genericFields').style.display=$('smsProvider').value==='generic'?'block':'none';}
+async function refresh(){try{const data=await api('/status');render(data);}catch(e){if(e.message!=='unauthorized')showToast(e.message,true);}}
+async function saveConfig(){try{await api('/config',{method:'POST',body:JSON.stringify({config:collectConfig()})});showToast('配置已保存');configLoaded=false;await refresh();}catch(e){showToast(e.message,true);}}
+async function importAccounts(){try{const text=$('importText').value;if(!text.trim())return showToast('请先粘贴账号',true);const result=await api('/import',{method:'POST',body:JSON.stringify({text})});$('importResult').textContent=`新增 ${result.inserted} / 更新 ${result.updated} / 无效 ${result.invalid}`;showToast('导入完成');$('importText').value='';await refresh();}catch(e){showToast(e.message,true);}}
+async function doAction(action,ids){try{await api('/action',{method:'POST',body:JSON.stringify({action,ids:ids||[]})});showToast('操作完成：'+action);await refresh();}catch(e){showToast(e.message,true);}}
+function selectedIds(){return [...document.querySelectorAll('.row-check:checked')].map(x=>x.dataset.id);}
+$('btnRefresh').onclick=refresh;$('btnStart').onclick=()=>doAction('start');$('btnStop').onclick=()=>doAction('stop');
+$('btnSaveConfig').onclick=saveConfig;$('btnImport').onclick=importAccounts;$('smsProvider').onchange=toggleProvider;
+$('btnRetry').onclick=()=>doAction('retry',selectedIds());$('btnDelete').onclick=()=>{if(confirm('删除本地账号素材？CPA 凭证不会删除。'))doAction('delete',selectedIds())};
+$('btnClearLogs').onclick=()=>doAction('clear_logs');
+$('checkAll').onchange=e=>document.querySelectorAll('.row-check').forEach(x=>x.checked=e.target.checked);
+$('btnSaveKey').onclick=async()=>{const value=$('managementKeyInput').value.trim();if(!value)return;$('keyError').textContent='';key=value;localStorage.setItem('cpa_auto_sms_management_key',key);try{const data=await api('/status');hideKeyModal();render(data);}catch(e){$('keyError').textContent=e.message;}};
+$('managementKeyInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnSaveKey').click();});
+if(key){refresh();}else{showKeyModal();}
+setInterval(()=>{if(key&&!document.hidden)refresh();},2000);
+</script>
+</body>
+</html>
